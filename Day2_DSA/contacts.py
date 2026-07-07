@@ -1,15 +1,15 @@
 contacts = []   # GLOBAL STORAGE (database)
 
-def get_details():
+def add_contact():
     try:
         name = input("Enter your name: ")
         age = int(input("Enter your age: "))
         email = input("Enter your email: ")
 
         contact = {
-            "Name": name,
-            "Age": age,
-            "Email": email
+            "name": name,
+            "age": age,
+            "email": email
         }
 
         contacts.append(contact)
@@ -53,32 +53,3 @@ def delete_contact():
     print("Contact not found")
 
 
-def main_system():
-
-    while True:
-        print("\n===== Book Contact =====")
-        print("1. Add Contact")
-        print("2. View Contact")
-        print("3. Search Contact")
-        print("4. Exit")
-
-        choice = input("Enter choice: ")
-
-        if choice == "1":
-            get_details()
-
-        elif choice == "2":
-            view_contact()
-
-        elif choice == "3":
-            search_contact()
-
-        elif choice == "4":
-            print("Goodbye!")
-            break
-
-        else:
-            print("Invalid choice")
-
-
-main_system()
