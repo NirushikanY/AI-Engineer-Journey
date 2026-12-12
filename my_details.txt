@@ -1,0 +1,4 @@
+Name: Nirushikan
+Course: Software Engineering
+Programming Language: Python
+Career Goal: AI Engineer
