@@ -2,3 +2,5 @@ Name: Nirushikan
 Course: Software Engineering
 Programming Language: Python
 Career Goal: AI Engineer
+Current Learning: Advanced Python
+Goal: Generative AI Engineer
