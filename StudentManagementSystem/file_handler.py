@@ -6,7 +6,8 @@ from student import Student
 
 class FileHandler:
     def __init__(self):
-        self.file_path = Path("data/students.json")
+        BASE_DIR = Path(__file__).resolve().parent
+        self.file_path = BASE_DIR / "data" / "students.json"
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
 
     def save_students(self, students):

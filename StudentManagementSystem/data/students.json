@@ -1,0 +1,42 @@
+[
+    {
+        "student_id": "ST001",
+        "name": "Alex",
+        "age": 22,
+        "marks": [
+            75,
+            80,
+            65
+        ]
+    },
+    {
+        "student_id": "ST002",
+        "name": "Sam",
+        "age": 20,
+        "marks": [
+            60,
+            70,
+            80
+        ]
+    },
+    {
+        "student_id": "ST005",
+        "name": "Kajitha",
+        "age": 25,
+        "marks": [
+            95,
+            90,
+            85
+        ]
+    },
+    {
+        "student_id": "ST006",
+        "name": "Ajai",
+        "age": 24,
+        "marks": [
+            40,
+            35,
+            30
+        ]
+    }
+]
