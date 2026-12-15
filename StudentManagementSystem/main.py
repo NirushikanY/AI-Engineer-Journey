@@ -68,7 +68,21 @@ def add_student():
     except ValueError:
         print("Invalid input. Age and marks must be whole numbers.")
 
+def display_all_students():
+    """Display all students."""
+    manager.display_all_students()
 
+def find_student():
+    """Find a student by ID."""
+    student_id = input("Enter Student ID to Find: ").strip()
+
+    student = manager.find_student(student_id)
+
+    if student is None:
+        print(f"Student with ID {student_id} not found.")
+    else:
+        print("\nStudent found\n")
+        student.display_details()    
 
 print(f"Loaded {len(manager.students)} students from file.")
 
@@ -78,7 +92,11 @@ while True:
 
     if choice == "1":
         add_student()
-    elif choice in ("2", "3", "4", "5"):
+    elif choice == "2":
+        display_all_students()    
+    elif choice == "3":
+        find_student()    
+    elif choice in ("4", "5"):
         print("Feature coming soon.")
     elif choice == "6":
         print("Exiting the Student Management System. Goodbye!")
