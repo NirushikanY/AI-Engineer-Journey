@@ -41,6 +41,12 @@ def add_student():
     try:
         age = int(input("Enter Student Age: ").strip())
         marks_input = input("Enter Student Marks (comma-separated): ").strip()
+
+        # Improvement 1: explicitly check that marks were entered
+        if not marks_input:
+            print("Marks cannot be empty. Enter at least one mark.")
+            return
+
         # No filtering here: any non-number makes int() raise ValueError
         marks = [int(mark.strip()) for mark in marks_input.split(",")]
     except ValueError:
@@ -59,8 +65,8 @@ def add_student():
 
     # Create the student, add to the manager, and save - exactly once
     new_student = Student(student_id, name, age, marks)
-    manager.add_student(new_student)
-    file_handler.save_students(manager.students)
+    if manager.add_student(new_student):      # True only if it was really added
+        file_handler.save_students(manager.students)
 
 
 def display_all_students():
@@ -151,24 +157,66 @@ def update_student():
     student.display_details()
 
 
-print(f"Loaded {len(manager.students)} students from file.")
+def delete_student():
+    """Delete a student using their ID."""
+    # Ask for Student ID
+    student_id = input("Enter Student ID to delete: ").strip()
 
-while True:
-    display_menu()
-    choice = input("Enter your choice (1-6): ").strip()
+    if not student_id:
+        print("Student ID cannot be empty.")
+        return
 
-    if choice == "1":
-        add_student()
-    elif choice == "2":
-        display_all_students()
-    elif choice == "3":
-        find_student()
-    elif choice == "4":
-        update_student()
-    elif choice == "5":
-        print("Feature coming soon.")
-    elif choice == "6":
-        print("Exiting the Student Management System. Goodbye!")
-        break
+    # Search for the student
+    student = manager.find_student(student_id)
+
+    # Check whether the student exists
+    if student is None:
+        print("Student not found.")
+        return
+
+    # Show who is about to be deleted
+    print("\nStudent to delete:\n")
+    student.display_details()
+
+    # Ask for deletion confirmation
+    confirm = input("\nAre you sure you want to delete this student? (y/n): ").strip().lower()
+
+    if confirm in ("y", "yes"):
+        # Delete the student if confirmed
+        manager.delete_student(student_id)
+
+        # Save updated records to JSON
+        file_handler.save_students(manager.students)
+    elif confirm in ("n", "no"):
+        print("Deletion cancelled.")
     else:
-        print("Invalid choice. Please enter a number from 1 to 6.")
+        print("Invalid confirmation. Deletion cancelled.")
+
+
+def main():
+    """Run the Student Management System."""
+    print(f"Loaded {len(manager.students)} students from file.")
+
+    while True:
+        display_menu()
+        choice = input("Enter your choice (1-6): ").strip()
+
+        if choice == "1":
+            add_student()
+        elif choice == "2":
+            display_all_students()
+        elif choice == "3":
+            find_student()
+        elif choice == "4":
+            update_student()
+        elif choice == "5":
+            delete_student()
+        elif choice == "6":
+            print("Exiting the Student Management System. Goodbye!")
+            break
+        else:
+            print("Invalid choice. Please enter a number from 1 to 6.")
+
+
+if __name__ == "__main__":
+    main()
