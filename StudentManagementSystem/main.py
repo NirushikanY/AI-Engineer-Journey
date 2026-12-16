@@ -2,10 +2,11 @@ from manager import StudentManager
 from student import Student
 from file_handler import FileHandler
 
-#create application objects
+# Create application objects
 manager = StudentManager()
 file_handler = FileHandler()
 manager.students = file_handler.load_students()  # Load students from file
+
 
 def display_menu():
     """Display the main menu."""
@@ -20,86 +21,154 @@ def display_menu():
 
 def add_student():
     """Add a new student."""
-
     student_id = input("Enter Student ID: ").strip()
-    name = input("Enter Student Name: ").strip()
 
-    if not student_id or not name:
-        print("Student ID and Name cannot be empty.")
+    # Improvement 3: empty Student ID
+    if not student_id:
+        print("Student ID cannot be empty.")
         return
 
-    if manager.find_student(student_id):
+    name = input("Enter Student Name: ").strip()
+
+    if not name:
+        print("Student Name cannot be empty.")
+        return
+
+    if manager.find_student(student_id) is not None:
         print(f"Student with ID {student_id} already exists.")
         return
 
     try:
         age = int(input("Enter Student Age: ").strip())
-
-        if age <= 0:
-            print("Age must be greater than zero.")
-            return
-
-        marks_input = input(
-            "Enter Student Marks (comma-separated): "
-        ).strip()
-
-        marks = [
-            int(mark.strip())
-            for mark in marks_input.split(",")
-        ]
-
-        if not marks:
-            print("Please enter at least one mark.")
-            return
-
-        if any(mark < 0 or mark > 100 for mark in marks):
-            print("Marks must be between 0 and 100.")
-            return
-
-        new_student = Student(student_id, name, age, marks)
-
-        manager.add_student(new_student)
-        print("DEBUG - Students:", len(manager.students))
-
-        file_handler.save_students(manager.students)
-
-        print(f"Student {name} added successfully.")
-
+        marks_input = input("Enter Student Marks (comma-separated): ").strip()
+        # No filtering here: any non-number makes int() raise ValueError
+        marks = [int(mark.strip()) for mark in marks_input.split(",")]
     except ValueError:
         print("Invalid input. Age and marks must be whole numbers.")
+        return
+
+    # Improvement 1: age validation
+    if age <= 0:
+        print("Age must be greater than zero.")
+        return
+
+    # Improvement 2: marks validation
+    if any(mark < 0 or mark > 100 for mark in marks):
+        print("Marks must be between 0 and 100.")
+        return
+
+    # Create the student, add to the manager, and save - exactly once
+    new_student = Student(student_id, name, age, marks)
+    manager.add_student(new_student)
+    file_handler.save_students(manager.students)
+
 
 def display_all_students():
-    """Display all students."""
+    """Display all registered students."""
     manager.display_all_students()
 
-def find_student():
-    """Find a student by ID."""
-    student_id = input("Enter Student ID to Find: ").strip()
 
+def find_student():
+    """Find a student using their ID."""
+    # Ask the user to enter Student ID
+    student_id = input("Enter Student ID to search: ").strip()
+
+    if not student_id:
+        print("Student ID cannot be empty.")
+        return
+
+    # Search for the student
     student = manager.find_student(student_id)
 
+    # Check whether the student exists
     if student is None:
-        print(f"Student with ID {student_id} not found.")
+        print("Student not found.")
     else:
-        print("\nStudent found\n")
-        student.display_details()    
+        # Display student details if found
+        print("\nStudent found:\n")
+        student.display_details()
+
+
+def update_student():
+    """Update an existing student."""
+    # 1. Ask the user for Student ID
+    student_id = input("Enter Student ID to update: ").strip()
+
+    if not student_id:
+        print("Student ID cannot be empty.")
+        return
+
+    # 2. Search for the student using manager.find_student()
+    student = manager.find_student(student_id)
+
+    # 3. Check whether the student exists
+    if student is None:
+        # 4. Display a message if the student is not found
+        print("Student not found.")
+        return
+
+    # Show the current details
+    print("\nCurrent details:\n")
+    student.display_details()
+    print("\nPress Enter to keep the current value.\n")
+
+    # 5. Ask for new details (blank input keeps the old value)
+    new_name = input("Enter new name: ").strip()
+    new_age_input = input("Enter new age: ").strip()
+    new_marks_input = input("Enter new marks (comma-separated): ").strip()
+
+    # Start from the current values, then replace only what was typed
+    name = student.name
+    age = student.age
+    marks = student.marks
+
+    try:
+        if new_name:
+            name = new_name
+        if new_age_input:
+            age = int(new_age_input)
+        if new_marks_input:
+            marks = [int(mark.strip()) for mark in new_marks_input.split(",")]
+    except ValueError:
+        print("Invalid input. Age and marks must be whole numbers. No changes made.")
+        return
+
+    # Improvement 1: age validation
+    if age <= 0:
+        print("Age must be greater than zero. No changes made.")
+        return
+
+    # Improvement 2: marks validation
+    if any(mark < 0 or mark > 100 for mark in marks):
+        print("Marks must be between 0 and 100. No changes made.")
+        return
+
+    # Update the existing student object, then save to students.json
+    manager.update_student(student_id, name, age, marks)
+    file_handler.save_students(manager.students)
+
+    print("\nUpdated details:\n")
+    student.display_details()
+
 
 print(f"Loaded {len(manager.students)} students from file.")
 
 while True:
     display_menu()
-    choice = input("Enter your choice (1-6):")
+    choice = input("Enter your choice (1-6): ").strip()
 
     if choice == "1":
         add_student()
     elif choice == "2":
-        display_all_students()    
+        display_all_students()
     elif choice == "3":
-        find_student()    
-    elif choice in ("4", "5"):
+        find_student()
+    elif choice == "4":
+        update_student()
+    elif choice == "5":
         print("Feature coming soon.")
     elif choice == "6":
         print("Exiting the Student Management System. Goodbye!")
-        break    
+        break
     else:
         print("Invalid choice. Please enter a number from 1 to 6.")

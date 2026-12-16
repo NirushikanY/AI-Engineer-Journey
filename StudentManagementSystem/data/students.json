@@ -31,12 +31,12 @@
     },
     {
         "student_id": "ST006",
-        "name": "Ajai",
-        "age": 24,
+        "name": "Nirushi",
+        "age": 25,
         "marks": [
-            40,
-            35,
-            30
+            45,
+            54,
+            98
         ]
     }
 ]
